@@ -260,9 +260,11 @@ export default function ExpenseForm({ addExpense, setActiveView }: ExpenseFormPr
             disabled={isProcessing}
           />
         </Card>
-        <FormDescription>
-            Use our AI-powered OCR to extract the total amount directly from your invoice photos.
-        </FormDescription>
+        <Form {...form}>
+            <FormDescription>
+                Use our AI-powered OCR to extract the total amount directly from your invoice photos.
+            </FormDescription>
+        </Form>
       </div>
     </div>
   );

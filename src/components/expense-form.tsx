@@ -49,13 +49,13 @@ const formSchema = z.object({
 interface ExpenseFormProps {
   addExpense: (expense: Omit<Expense, 'id'>) => void;
   setActiveView: (view: 'dashboard' | 'add' | 'list') => void;
+  fileInputRef: React.RefObject<HTMLInputElement>;
 }
 
-export default function ExpenseForm({ addExpense, setActiveView }: ExpenseFormProps) {
+export default function ExpenseForm({ addExpense, setActiveView, fileInputRef }: ExpenseFormProps) {
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [method, setMethod] = React.useState<'manual' | 'ocr'>('manual');
   const [preview, setPreview] = React.useState<string | null>(null);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -122,6 +122,13 @@ export default function ExpenseForm({ addExpense, setActiveView }: ExpenseFormPr
       setIsProcessing(false);
     }
   };
+
+  const handleUploadClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.removeAttribute('capture');
+      fileInputRef.current.click();
+    }
+  }
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -226,7 +233,7 @@ export default function ExpenseForm({ addExpense, setActiveView }: ExpenseFormPr
         <Card className="relative flex h-64 flex-col items-center justify-center border-2 border-dashed border-muted-foreground/30 hover:border-primary/50 transition-colors">
             <div
               className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center text-center"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={handleUploadClick}
             >
               {isProcessing ? (
                 <>

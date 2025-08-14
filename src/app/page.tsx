@@ -20,16 +20,20 @@ import {
   PlusCircle,
   List,
   DollarSign,
+  Camera,
 } from 'lucide-react';
 import Dashboard from '@/components/dashboard';
 import ExpenseForm from '@/components/expense-form';
 import ExpenseList from '@/components/expense-list';
+import { useToast } from '@/hooks/use-toast';
 
 type View = 'dashboard' | 'add' | 'list';
 
 export default function Home() {
   const [view, setView] = React.useState<View>('dashboard');
   const [expenses, setExpenses] = React.useState<Expense[]>([]);
+  const { toast } = useToast();
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     // Load expenses from local storage on initial render
@@ -54,6 +58,23 @@ export default function Home() {
 
   const deleteExpense = (id: string) => {
     updateExpenses(expenses.filter((expense) => expense.id !== id));
+  };
+
+  const handleManualAdd = () => {
+    setView('add');
+    if (fileInputRef.current) {
+        fileInputRef.current.removeAttribute('capture');
+    }
+  };
+
+  const handleCameraAdd = () => {
+    setView('add');
+    setTimeout(() => {
+        if (fileInputRef.current) {
+            fileInputRef.current.setAttribute('capture', 'environment');
+            fileInputRef.current.click();
+        }
+    }, 0);
   };
 
   const totalExpenses = expenses.reduce((acc, exp) => acc + exp.amount, 0);
@@ -81,7 +102,7 @@ export default function Home() {
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
-                onClick={() => setView('add')}
+                onClick={handleManualAdd}
                 isActive={view === 'add'}
                 tooltip="Add Expense"
               >
@@ -109,14 +130,20 @@ export default function Home() {
             <DollarSign className="h-4 w-4" />
             <span>Total Expenses: ${totalExpenses.toFixed(2)}</span>
           </div>
-          <Button onClick={() => setView('add')}>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Expense
-          </Button>
+          <div className="flex items-center gap-2">
+             <Button onClick={handleManualAdd} variant="outline">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Adicionar Manualmente
+              </Button>
+              <Button onClick={handleCameraAdd}>
+                <Camera className="mr-2 h-4 w-4" />
+                Usar Câmera
+              </Button>
+          </div>
         </header>
         <main className="flex-1 overflow-auto p-4 md:p-6">
           {view === 'dashboard' && <Dashboard expenses={expenses} />}
-          {view === 'add' && <ExpenseForm addExpense={addExpense} setActiveView={setView} />}
+          {view === 'add' && <ExpenseForm addExpense={addExpense} setActiveView={setView} fileInputRef={fileInputRef} />}
           {view === 'list' && (
             <ExpenseList expenses={expenses} deleteExpense={deleteExpense} />
           )}

@@ -131,13 +131,21 @@ export default function Home() {
             <span>Total Expenses: ${totalExpenses.toFixed(2)}</span>
           </div>
           <div className="flex items-center gap-2">
-             <Button onClick={handleManualAdd} variant="outline">
+             <Button onClick={handleManualAdd} variant="outline" className="hidden sm:flex">
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Adicionar Manualmente
               </Button>
-              <Button onClick={handleCameraAdd}>
+              <Button onClick={handleCameraAdd} className="hidden sm:flex">
                 <Camera className="mr-2 h-4 w-4" />
                 Usar Câmera
+              </Button>
+              <Button onClick={handleManualAdd} variant="outline" size="icon" className="flex sm:hidden">
+                <PlusCircle className="h-4 w-4" />
+                <span className="sr-only">Adicionar Manualmente</span>
+              </Button>
+              <Button onClick={handleCameraAdd} size="icon" className="flex sm:hidden">
+                <Camera className="h-4 w-4" />
+                <span className="sr-only">Usar Câmera</span>
               </Button>
           </div>
         </header>
